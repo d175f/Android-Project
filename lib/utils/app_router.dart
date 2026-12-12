@@ -5,6 +5,8 @@ import '../screens/budget_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/not_found_screen.dart';
 import '../screens/profile_screen.dart';
+import '../screens/trip_details_screen.dart';
+import '../screens/trip_form_screen.dart';
 import '../screens/trips_screen.dart';
 import '../widgets/shell_scaffold.dart';
 
@@ -24,7 +26,34 @@ class AppRouter {
           builder: (context, state, shell) => ShellScaffold(shell: shell),
           branches: <StatefulShellBranch>[
             _branch('/home', const HomeScreen()),
-            _branch('/trips', const TripsScreen()),
+            StatefulShellBranch(
+              routes: <RouteBase>[
+                GoRoute(
+                  path: '/trips',
+                  builder: (context, state) => const TripsScreen(),
+                  routes: <RouteBase>[
+                    GoRoute(
+                      path: 'new',
+                      parentNavigatorKey: rootKey,
+                      builder: (context, state) => const TripFormScreen(),
+                    ),
+                    GoRoute(
+                      path: ':id',
+                      builder: (context, state) =>
+                          TripDetailsScreen(tripId: _id(state)),
+                      routes: <RouteBase>[
+                        GoRoute(
+                          path: 'edit',
+                          parentNavigatorKey: rootKey,
+                          builder: (context, state) =>
+                              TripFormScreen(tripId: _id(state)),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
             _branch('/budget', const BudgetScreen()),
             _branch('/profile', const ProfileScreen()),
           ],
@@ -32,6 +61,9 @@ class AppRouter {
       ],
     );
   }
+
+  static int _id(GoRouterState state, [String name = 'id']) =>
+      int.tryParse(state.pathParameters[name] ?? '') ?? -1;
 
   static StatefulShellBranch _branch(String path, Widget screen) {
     return StatefulShellBranch(

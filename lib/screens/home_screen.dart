@@ -1,18 +1,149 @@
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
+import '../models/trip.dart';
+import '../providers/trip_provider.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/section_title.dart';
+import '../widgets/trip_card.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final TripProvider trips = context.watch<TripProvider>();
+    final Trip? next = trips.nextTrip;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Home')),
-      body: const EmptyState(
-        icon: Icons.home_outlined,
-        title: 'Home',
-        message: 'Coming soon.',
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          children: <Widget>[
+            Text(
+              DateFormat('EEEE, d MMMM').format(DateTime.now()).toUpperCase(),
+              style: theme.textTheme.labelMedium?.copyWith(
+                letterSpacing: 1.2,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Hello, traveller',
+              key: const Key('greeting'),
+              style: theme.textTheme.headlineMedium,
+            ),
+            const SizedBox(height: 18),
+            _PlanCard(onTap: () => context.push('/trips/new')),
+            const SizedBox(height: 14),
+            _StatTile(
+              icon: Icons.luggage_outlined,
+              label: 'Trips created',
+              value: '${trips.trips.length}',
+            ),
+            const SectionTitle(title: 'Next trip'),
+            if (next == null)
+              const Card(
+                child: EmptyState(
+                  icon: Icons.flight_takeoff_rounded,
+                  title: 'No upcoming trips',
+                  message: 'Your next trip will appear here.',
+                ),
+              )
+            else
+              TripCard(
+                trip: next,
+                onTap: () => context.go('/trips/${next.id}'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PlanCard extends StatelessWidget {
+  const _PlanCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colors = theme.colorScheme;
+    return Card(
+      key: const Key('planTripCard'),
+      color: colors.primary,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      'Plan a new trip',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: colors.onPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Destination, dates and budget.',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onPrimary.withValues(alpha: 0.85),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: colors.onPrimary,
+                foregroundColor: colors.primary,
+                child: const Icon(Icons.add_rounded),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  const _StatTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: <Widget>[
+            Icon(icon, color: theme.colorScheme.primary),
+            const SizedBox(width: 10),
+            Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
+            const SizedBox(width: 10),
+            Text(value, style: theme.textTheme.titleLarge),
+          ],
+        ),
       ),
     );
   }
