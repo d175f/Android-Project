@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/trip.dart';
+import '../providers/budget_provider.dart';
 import '../providers/trip_provider.dart';
 import '../utils/trip_actions.dart';
+import '../widgets/budget_summary.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/section_title.dart';
 import '../widgets/trip_card.dart';
@@ -43,7 +45,11 @@ class TripsScreen extends StatelessWidget {
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
               children: <Widget>[
-                for (final TripStatus status in TripStatus.values)
+                for (final TripStatus status in <TripStatus>[
+                  TripStatus.ongoing,
+                  TripStatus.upcoming,
+                  TripStatus.completed,
+                ])
                   ..._section(context, status, provider.withStatus(status)),
               ],
             ),
@@ -78,6 +84,11 @@ class TripsScreen extends StatelessWidget {
             child: TripCard(
               trip: trip,
               onTap: () => context.go('/trips/${trip.id}'),
+              footer: BudgetSummary(
+                budget: trip.budget,
+                spent: context.watch<BudgetProvider>().spentFor(trip.id),
+                compact: true,
+              ),
             ),
           ),
         ),

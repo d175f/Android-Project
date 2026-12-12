@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/trip.dart';
+import '../providers/budget_provider.dart';
 import '../providers/trip_provider.dart';
+import '../utils/formatters.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/section_title.dart';
 import '../widgets/trip_card.dart';
@@ -17,6 +19,9 @@ class HomeScreen extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final TripProvider trips = context.watch<TripProvider>();
     final Trip? next = trips.nextTrip;
+    final String totalSpent = Formatters.money(
+      context.watch<BudgetProvider>().totalSpent(trips.trips),
+    );
 
     return Scaffold(
       body: SafeArea(
@@ -43,6 +48,13 @@ class HomeScreen extends StatelessWidget {
               icon: Icons.luggage_outlined,
               label: 'Trips created',
               value: '${trips.trips.length}',
+            ),
+            const SizedBox(height: 10),
+            _StatTile(
+              key: const Key('totalExpensesTile'),
+              icon: Icons.payments_outlined,
+              label: 'Total expenses',
+              value: totalSpent,
             ),
             const SectionTitle(title: 'Next trip'),
             if (next == null)
@@ -120,6 +132,7 @@ class _PlanCard extends StatelessWidget {
 
 class _StatTile extends StatelessWidget {
   const _StatTile({
+    super.key,
     required this.icon,
     required this.label,
     required this.value,
@@ -141,7 +154,14 @@ class _StatTile extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
             const SizedBox(width: 10),
-            Text(value, style: theme.textTheme.titleLarge),
+            Expanded(
+              flex: 2,
+              child: Text(
+                value,
+                textAlign: TextAlign.end,
+                style: theme.textTheme.titleLarge,
+              ),
+            ),
           ],
         ),
       ),

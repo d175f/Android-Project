@@ -2,6 +2,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../screens/budget_screen.dart';
+import '../screens/expense_form_screen.dart';
+import '../screens/expenses_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/not_found_screen.dart';
 import '../screens/profile_screen.dart';
@@ -47,6 +49,27 @@ class AppRouter {
                           parentNavigatorKey: rootKey,
                           builder: (context, state) =>
                               TripFormScreen(tripId: _id(state)),
+                        ),
+                        GoRoute(
+                          path: 'expenses',
+                          builder: (context, state) =>
+                              ExpensesScreen(tripId: _id(state)),
+                          routes: <RouteBase>[
+                            GoRoute(
+                              path: 'new',
+                              parentNavigatorKey: rootKey,
+                              builder: (context, state) =>
+                                  ExpenseFormScreen(tripId: _id(state)),
+                            ),
+                            GoRoute(
+                              path: ':expenseId',
+                              parentNavigatorKey: rootKey,
+                              builder: (context, state) => ExpenseFormScreen(
+                                tripId: _id(state),
+                                expenseId: _id(state, 'expenseId'),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),

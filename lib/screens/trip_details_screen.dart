@@ -2,10 +2,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../models/expense.dart';
 import '../models/trip.dart';
+import '../providers/budget_provider.dart';
 import '../providers/trip_provider.dart';
 import '../utils/formatters.dart';
 import '../utils/trip_actions.dart';
+import '../widgets/budget_summary.dart';
+import '../widgets/category_breakdown.dart';
+import '../widgets/section_title.dart';
 import '../widgets/trip_card.dart';
 import 'not_found_screen.dart';
 
@@ -21,6 +26,8 @@ class TripDetailsScreen extends StatelessWidget {
       return const NotFoundScreen(message: 'This trip does not exist.');
     }
     final ThemeData theme = Theme.of(context);
+    final BudgetProvider budget = context.watch<BudgetProvider>();
+    final List<Expense> expenses = budget.forTrip(trip.id);
 
     return Scaffold(
       appBar: AppBar(
@@ -65,9 +72,35 @@ class TripDetailsScreen extends StatelessWidget {
                 '${Formatters.dateRange(trip.startDate, trip.endDate)} · '
                 '${Formatters.plural(trip.days, 'day')}',
           ),
-          _InfoRow(
-            icon: Icons.account_balance_wallet_outlined,
-            text: 'Budget ${Formatters.money(trip.budget)}',
+          const SectionTitle(title: 'Budget'),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: BudgetSummary(
+                budget: trip.budget,
+                spent: budget.spentFor(trip.id),
+              ),
+            ),
+          ),
+          SectionTitle(
+            title: 'Expenses · ${expenses.length}',
+            actionLabel: 'Open',
+            onAction: () => context.push('/trips/${trip.id}/expenses'),
+          ),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: expenses.isEmpty
+                  ? const Text('No expenses yet.')
+                  : CategoryBreakdown(totals: budget.byCategory(trip.id)),
+            ),
+          ),
+          const SizedBox(height: 20),
+          FilledButton.icon(
+            key: const Key('openExpensesButton'),
+            onPressed: () => context.push('/trips/${trip.id}/expenses'),
+            icon: const Icon(Icons.receipt_long_outlined),
+            label: const Text('Expenses'),
           ),
         ],
       ),
