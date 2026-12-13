@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'models/expense.dart';
+import 'models/itinerary_item.dart';
 import 'models/trip.dart';
 import 'providers/budget_provider.dart';
 import 'providers/theme_provider.dart';
@@ -17,11 +18,13 @@ class InitialData {
     required this.themeMode,
     required this.trips,
     required this.expenses,
+    required this.itinerary,
   });
 
   final ThemeMode themeMode;
   final List<Trip> trips;
   final List<Expense> expenses;
+  final List<ItineraryItem> itinerary;
 }
 
 Future<InitialData> loadInitialData(JsonStorageService storage) async {
@@ -29,6 +32,7 @@ Future<InitialData> loadInitialData(JsonStorageService storage) async {
     themeMode: await ThemeProvider.loadSavedMode(storage),
     trips: await TripProvider.loadTrips(storage),
     expenses: await BudgetProvider.loadExpenses(storage),
+    itinerary: await TripProvider.loadItinerary(storage),
   );
 }
 
@@ -71,6 +75,7 @@ class _TripPlannerAppState extends State<TripPlannerApp> {
           create: (_) => TripProvider(
             storage: widget.storage,
             initialTrips: widget.initialData.trips,
+            initialItinerary: widget.initialData.itinerary,
           ),
         ),
         ChangeNotifierProvider<BudgetProvider>(

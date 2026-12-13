@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/expense.dart';
+import '../models/itinerary_item.dart';
 import '../models/trip.dart';
 import '../providers/budget_provider.dart';
 import '../providers/trip_provider.dart';
@@ -28,6 +29,9 @@ class TripDetailsScreen extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final BudgetProvider budget = context.watch<BudgetProvider>();
     final List<Expense> expenses = budget.forTrip(trip.id);
+    final List<ItineraryItem> activities = context
+        .watch<TripProvider>()
+        .itineraryFor(trip.id);
 
     return Scaffold(
       appBar: AppBar(
@@ -95,12 +99,54 @@ class TripDetailsScreen extends StatelessWidget {
                   : CategoryBreakdown(totals: budget.byCategory(trip.id)),
             ),
           ),
+          SectionTitle(
+            title: 'Itinerary · ${activities.length}',
+            actionLabel: 'Open',
+            onAction: () => context.push('/trips/${trip.id}/itinerary'),
+          ),
+          Card(
+            child: activities.isEmpty
+                ? const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Text('No activities yet.'),
+                  )
+                : Column(
+                    children: <Widget>[
+                      for (final ItineraryItem item in activities.take(3))
+                        ListTile(
+                          leading: Icon(
+                            Icons.event_note_outlined,
+                            color: theme.colorScheme.primary,
+                          ),
+                          title: Text(item.title),
+                          subtitle: Text(
+                            '${Formatters.weekday(item.date)} · ${item.timeRange}',
+                          ),
+                        ),
+                    ],
+                  ),
+          ),
           const SizedBox(height: 20),
-          FilledButton.icon(
-            key: const Key('openExpensesButton'),
-            onPressed: () => context.push('/trips/${trip.id}/expenses'),
-            icon: const Icon(Icons.receipt_long_outlined),
-            label: const Text('Expenses'),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: FilledButton.icon(
+                  key: const Key('openExpensesButton'),
+                  onPressed: () => context.push('/trips/${trip.id}/expenses'),
+                  icon: const Icon(Icons.receipt_long_outlined),
+                  label: const Text('Expenses'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const Key('openItineraryButton'),
+                  onPressed: () => context.push('/trips/${trip.id}/itinerary'),
+                  icon: const Icon(Icons.event_note_outlined),
+                  label: const Text('Itinerary'),
+                ),
+              ),
+            ],
           ),
         ],
       ),

@@ -26,4 +26,12 @@ class Validators {
     if (number <= 0) return 'Amount must be greater than 0';
     return null;
   }
+
+  static String? timeRange(String start, String? end) {
+    if (end == null) return null;
+    if (end.compareTo(start) <= 0) {
+      return 'End time must be later than start time';
+    }
+    return null;
+  }
 }
