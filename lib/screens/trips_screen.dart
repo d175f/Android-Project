@@ -5,18 +5,49 @@ import 'package:provider/provider.dart';
 import '../models/trip.dart';
 import '../providers/budget_provider.dart';
 import '../providers/trip_provider.dart';
+import '../utils/constants.dart';
+import '../utils/debouncer.dart';
 import '../utils/trip_actions.dart';
 import '../widgets/budget_summary.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/section_title.dart';
 import '../widgets/trip_card.dart';
 
-class TripsScreen extends StatelessWidget {
+class TripsScreen extends StatefulWidget {
   const TripsScreen({super.key});
+
+  @override
+  State<TripsScreen> createState() => _TripsScreenState();
+}
+
+class _TripsScreenState extends State<TripsScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  final Debouncer _debouncer = Debouncer(delay: AppConstants.searchDebounce);
+  String _query = '';
+
+  @override
+  void dispose() {
+    _debouncer.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String value) {
+    _debouncer.run(() {
+      if (mounted) setState(() => _query = value);
+    });
+  }
+
+  void _clearSearch() {
+    _debouncer.cancel();
+    _searchController.clear();
+    setState(() => _query = '');
+  }
 
   @override
   Widget build(BuildContext context) {
     final TripProvider provider = context.watch<TripProvider>();
+    final List<Trip> found = provider.search(_query);
 
     return Scaffold(
       appBar: AppBar(title: const Text('My Trips')),
@@ -45,12 +76,48 @@ class TripsScreen extends StatelessWidget {
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
               children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.only(top: 4, bottom: 4),
+                  child: TextField(
+                    key: const Key('tripSearchField'),
+                    controller: _searchController,
+                    onChanged: _onSearchChanged,
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      hintText: 'Search by name or destination',
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                        valueListenable: _searchController,
+                        builder: (context, value, _) => value.text.isEmpty
+                            ? const SizedBox.shrink()
+                            : IconButton(
+                                tooltip: 'Clear search',
+                                icon: const Icon(Icons.close_rounded),
+                                onPressed: _clearSearch,
+                              ),
+                      ),
+                    ),
+                  ),
+                ),
+                if (found.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 24),
+                    child: EmptyState(
+                      icon: Icons.search_off_rounded,
+                      title: 'Nothing found',
+                      message: 'Try another name or destination.',
+                    ),
+                  ),
                 for (final TripStatus status in <TripStatus>[
                   TripStatus.ongoing,
                   TripStatus.upcoming,
                   TripStatus.completed,
                 ])
-                  ..._section(context, status, provider.withStatus(status)),
+                  ..._section(
+                    context,
+                    status,
+                    provider.withStatus(status, query: _query),
+                  ),
               ],
             ),
     );

@@ -26,9 +26,25 @@ class TripProvider extends ChangeNotifier {
     return sorted;
   }
 
-  List<Trip> withStatus(TripStatus status, {DateTime? today}) {
+  List<Trip> search(String query) {
+    final String q = query.trim().toLowerCase();
+    if (q.isEmpty) return trips;
+    return trips
+        .where(
+          (Trip t) =>
+              t.name.toLowerCase().contains(q) ||
+              t.destination.toLowerCase().contains(q),
+        )
+        .toList();
+  }
+
+  List<Trip> withStatus(
+    TripStatus status, {
+    DateTime? today,
+    String query = '',
+  }) {
     final DateTime day = today ?? DateTime.now();
-    return trips.where((Trip t) => t.statusOn(day) == status).toList();
+    return search(query).where((Trip t) => t.statusOn(day) == status).toList();
   }
 
   Trip? get nextTrip {

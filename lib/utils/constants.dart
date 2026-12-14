@@ -10,4 +10,6 @@ class AppConstants {
   static const String itineraryFile = 'itinerary.json';
   static const String userFile = 'user.json';
   static const String settingsFile = 'settings.json';
+
+  static const Duration searchDebounce = Duration(milliseconds: 400);
 }
