@@ -11,5 +11,17 @@ class AppConstants {
   static const String userFile = 'user.json';
   static const String settingsFile = 'settings.json';
 
+  static const String dummyJsonBaseUrl = 'https://dummyjson.com';
+  static const Duration requestTimeout = Duration(seconds: 12);
+
+  static const List<String> travelProductCategories = <String>[
+    'sunglasses',
+    'womens-bags',
+    'mobile-accessories',
+    'skin-care',
+  ];
+
+  static const double usdToKzt = 500;
+
   static const Duration searchDebounce = Duration(milliseconds: 400);
 }

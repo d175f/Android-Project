@@ -70,6 +70,8 @@ class HomeScreen extends StatelessWidget {
                 trip: next,
                 onTap: () => context.go('/trips/${next.id}'),
               ),
+            const SizedBox(height: 18),
+            const _EssentialsBanner(),
           ],
         ),
       ),
@@ -163,6 +165,60 @@ class _StatTile extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EssentialsBanner extends StatelessWidget {
+  const _EssentialsBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    final TextTheme text = Theme.of(context).textTheme;
+
+    return Card(
+      key: const Key('essentialsBanner'),
+      color: colors.primaryContainer,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push('/essentials'),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: <Widget>[
+              CircleAvatar(
+                radius: 26,
+                backgroundColor: colors.primary,
+                foregroundColor: colors.onPrimary,
+                child: const Icon(Icons.shopping_bag_outlined),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      'Travel essentials',
+                      style: text.titleMedium?.copyWith(
+                        color: colors.onPrimaryContainer,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      'Sunglasses, bags and chargers for your trip',
+                      style: text.bodyMedium?.copyWith(
+                        color: colors.onPrimaryContainer,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.arrow_forward, color: colors.onPrimaryContainer),
+            ],
+          ),
         ),
       ),
     );

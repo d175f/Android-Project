@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../screens/activity_form_screen.dart';
 import '../screens/budget_screen.dart';
+import '../screens/essentials_screen.dart';
 import '../screens/expense_form_screen.dart';
 import '../screens/expenses_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/itinerary_screen.dart';
 import '../screens/not_found_screen.dart';
+import '../screens/product_details_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/trip_details_screen.dart';
 import '../screens/trip_form_screen.dart';
@@ -103,6 +105,18 @@ class AppRouter {
             _branch('/budget', const BudgetScreen()),
             _branch('/profile', const ProfileScreen()),
           ],
+        ),
+        GoRoute(
+          path: '/essentials',
+          parentNavigatorKey: rootKey,
+          builder: (context, state) => const EssentialsScreen(),
+        ),
+        GoRoute(
+          path: '/store/product/:id',
+          parentNavigatorKey: rootKey,
+          builder: (context, state) => ProductDetailsScreen(
+            productId: int.tryParse(state.pathParameters['id'] ?? ''),
+          ),
         ),
       ],
     );

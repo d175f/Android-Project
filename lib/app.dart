@@ -6,9 +6,11 @@ import 'models/expense.dart';
 import 'models/itinerary_item.dart';
 import 'models/trip.dart';
 import 'providers/budget_provider.dart';
+import 'providers/product_provider.dart';
 import 'providers/theme_provider.dart';
 import 'providers/trip_provider.dart';
 import 'services/json_storage_service.dart';
+import 'services/product_api_service.dart';
 import 'utils/app_router.dart';
 import 'utils/app_theme.dart';
 import 'utils/constants.dart';
@@ -41,11 +43,13 @@ class TripPlannerApp extends StatefulWidget {
     super.key,
     required this.initialData,
     required this.storage,
+    this.productApi,
     this.initialLocation = '/home',
   });
 
   final InitialData initialData;
   final JsonStorageService storage;
+  final ProductApiService? productApi;
   final String initialLocation;
 
   @override
@@ -83,6 +87,10 @@ class _TripPlannerAppState extends State<TripPlannerApp> {
             storage: widget.storage,
             initialExpenses: widget.initialData.expenses,
           ),
+        ),
+        ChangeNotifierProvider<ProductProvider>(
+          create: (_) =>
+              ProductProvider(api: widget.productApi ?? ProductApiService()),
         ),
         ChangeNotifierProvider<ThemeProvider>(
           create: (_) => ThemeProvider(
