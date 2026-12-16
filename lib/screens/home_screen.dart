@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../models/trip.dart';
 import '../providers/budget_provider.dart';
+import '../providers/theme_provider.dart';
 import '../providers/trip_provider.dart';
 import '../utils/formatters.dart';
 import '../widgets/empty_state.dart';
@@ -37,7 +38,7 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Hello, traveller',
+              'Hello, ${context.watch<ThemeProvider>().user.displayName}',
               key: const Key('greeting'),
               style: theme.textTheme.headlineMedium,
             ),

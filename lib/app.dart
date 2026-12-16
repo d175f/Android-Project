@@ -5,11 +5,13 @@ import 'package:provider/provider.dart';
 import 'models/expense.dart';
 import 'models/itinerary_item.dart';
 import 'models/trip.dart';
+import 'models/user.dart';
 import 'providers/budget_provider.dart';
 import 'providers/product_provider.dart';
 import 'providers/theme_provider.dart';
 import 'providers/trip_provider.dart';
 import 'services/json_storage_service.dart';
+import 'services/pin_service.dart';
 import 'services/product_api_service.dart';
 import 'utils/app_router.dart';
 import 'utils/app_theme.dart';
@@ -21,12 +23,14 @@ class InitialData {
     required this.trips,
     required this.expenses,
     required this.itinerary,
+    required this.user,
   });
 
   final ThemeMode themeMode;
   final List<Trip> trips;
   final List<Expense> expenses;
   final List<ItineraryItem> itinerary;
+  final User user;
 }
 
 Future<InitialData> loadInitialData(JsonStorageService storage) async {
@@ -35,6 +39,7 @@ Future<InitialData> loadInitialData(JsonStorageService storage) async {
     trips: await TripProvider.loadTrips(storage),
     expenses: await BudgetProvider.loadExpenses(storage),
     itinerary: await TripProvider.loadItinerary(storage),
+    user: await ThemeProvider.loadUser(storage),
   );
 }
 
@@ -44,12 +49,14 @@ class TripPlannerApp extends StatefulWidget {
     required this.initialData,
     required this.storage,
     this.productApi,
+    this.pinService,
     this.initialLocation = '/home',
   });
 
   final InitialData initialData;
   final JsonStorageService storage;
   final ProductApiService? productApi;
+  final PinService? pinService;
   final String initialLocation;
 
   @override
@@ -75,6 +82,7 @@ class _TripPlannerAppState extends State<TripPlannerApp> {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        Provider<PinService>(create: (_) => widget.pinService ?? PinService()),
         ChangeNotifierProvider<TripProvider>(
           create: (_) => TripProvider(
             storage: widget.storage,
@@ -96,6 +104,7 @@ class _TripPlannerAppState extends State<TripPlannerApp> {
           create: (_) => ThemeProvider(
             storage: widget.storage,
             initialMode: widget.initialData.themeMode,
+            initialUser: widget.initialData.user,
           ),
         ),
       ],
