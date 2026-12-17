@@ -81,6 +81,7 @@ class _ActivityFormScreenState extends State<ActivityFormScreen> {
     final TimeOfDay? picked = await showTimePicker(
       context: context,
       initialTime: isStart ? _start : (_end ?? _start),
+      initialEntryMode: TimePickerEntryMode.inputOnly,
       builder: (BuildContext context, Widget? child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
         child: child!,

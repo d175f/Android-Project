@@ -213,7 +213,7 @@ class _NameDialogState extends State<_NameDialog> {
           controller: _controller,
           autofocus: true,
           textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(hintText: 'Daniyar'),
+          decoration: const InputDecoration(hintText: 'Enter your name'),
           validator: (String? v) => Validators.requiredText(v, field: 'Name'),
           onFieldSubmitted: (_) => _save(),
         ),
