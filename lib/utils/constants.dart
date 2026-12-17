@@ -23,5 +23,7 @@ class AppConstants {
 
   static const double usdToKzt = 500;
 
+  static const List<String> deepLinkSchemes = <String>['tripplanner', 'narxoz'];
+
   static const Duration searchDebounce = Duration(milliseconds: 400);
 }

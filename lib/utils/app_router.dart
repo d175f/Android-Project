@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../screens/activity_form_screen.dart';
 import '../screens/budget_screen.dart';
-import '../screens/essentials_screen.dart';
 import '../screens/expense_form_screen.dart';
 import '../screens/expenses_screen.dart';
+import '../screens/essentials_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/itinerary_screen.dart';
 import '../screens/not_found_screen.dart';
@@ -15,6 +15,7 @@ import '../screens/trip_details_screen.dart';
 import '../screens/trip_form_screen.dart';
 import '../screens/trips_screen.dart';
 import '../widgets/shell_scaffold.dart';
+import 'deep_link.dart';
 
 class AppRouter {
   AppRouter._();
@@ -26,6 +27,7 @@ class AppRouter {
       navigatorKey: rootKey,
       initialLocation: initialLocation,
       errorBuilder: (context, state) => const NotFoundScreen(),
+      redirect: (context, state) => redirectFor(state.uri),
       routes: <RouteBase>[
         GoRoute(path: '/', redirect: (context, state) => '/home'),
         StatefulShellRoute.indexedStack(
@@ -120,6 +122,16 @@ class AppRouter {
         ),
       ],
     );
+  }
+
+  static String? redirectFor(Uri uri) {
+    final String? linkPath = deepLinkToPath(uri);
+    final String path = Uri.parse(linkPath ?? uri.toString()).path;
+
+    final RegExpMatch? trip = RegExp(r'^/trip/(\d+)$').firstMatch(path);
+    if (trip != null) return '/trips/${trip.group(1)}';
+
+    return linkPath;
   }
 
   static int _id(GoRouterState state, [String name = 'id']) =>
